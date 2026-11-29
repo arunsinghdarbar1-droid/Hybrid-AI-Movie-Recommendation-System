@@ -1,0 +1,1 @@
+Download MovieLens latest-small from https://grouplens.org/datasets/movielens/latest/ and extract movies.csv and ratings.csv here. Follow the dataset's license and attribution requirements. Dataset is not redistributed in this repository.
