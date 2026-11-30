@@ -24,3 +24,17 @@ def test_invalid(model):
 def test_hybrid(model):
     result=model.recommend(user_id=1, movie_id=1, weight=.5)
     assert result and all(0<=x['score']<=1 for x in result)
+
+@pytest.mark.parametrize('weight', [0.0, 0.5, 1.0])
+def test_profile_matches_pairwise_reference(model, weight):
+    from sklearn.metrics.pairwise import cosine_similarity
+    import numpy as np
+    u = model.users[2]
+    liked = model.matrix[u].indices
+    reference = cosine_similarity(model.content[liked], model.content).mean(axis=0)
+    collaborative = model.factors[u] @ model.svd.components_
+    expected = weight * model.scale(reference) + (1-weight) * model.scale(collaborative)
+    result = model.recommend(user_id=2, weight=weight)
+    assert {m['movieId'] for m in result} == {3, 4}
+    for movie in result:
+        assert movie['score'] == pytest.approx(expected[model.ids[movie['movieId']]], abs=1e-5)
