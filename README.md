@@ -32,5 +32,7 @@ python evaluate.py
 ```
 Evaluation holds out the latest positive rating per eligible user, trains without those held-out rows, and compares blend weights 0, 0.5 and 1. This is a per-user holdout, not a global temporal split; future interactions from other users can remain in training. No benchmark metrics are claimed until the real dataset has been evaluated.
 
+The evaluation unit tests use synthetic ratings and a controlled recommender to verify holdout isolation, Hit Rate and NDCG without downloading MovieLens. They do not measure real recommendation quality.
+
 ## Limitations
 Not production ready. SVD treats missing ratings as zeros; it is not explicit-feedback matrix factorization optimized only on observed entries. Metadata is limited to titles and genres. Scores are relative rankings, not calibrated probabilities. No authentication, persistent user profiles or hosted deployment. MovieLens user IDs are dataset identifiers, not live accounts.
