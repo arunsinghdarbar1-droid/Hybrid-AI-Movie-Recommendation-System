@@ -45,7 +45,11 @@ class Recommender:
         elif u is not None:
             liked = seen[self.matrix[u, seen].toarray().ravel() >= 4]
             if len(liked):
-                content = cosine_similarity(self.content[liked], self.content).mean(axis=0)
+                # TF-IDF rows are L2-normalized by default. Averaging their
+                # dot products is equivalent to scoring their mean vector.
+                # Do not normalize the mean again: that changes raw scores.
+                profile = csr_matrix(self.content[liked].mean(axis=0))
+                content = (self.content @ profile.T).toarray().ravel()
         collaborative = self.factors[u] @ self.svd.components_ if u is not None and self.svd is not None else None
         if content is not None and collaborative is not None:
             scores = weight*self.scale(content) + (1-weight)*self.scale(collaborative)
