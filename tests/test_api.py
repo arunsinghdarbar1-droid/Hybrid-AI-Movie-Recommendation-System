@@ -49,3 +49,34 @@ def test_unknown_movie(monkeypatch):
     response = client.get("/recommend", params={"movie_id": 999})
     assert response.status_code == 400
     assert response.json()["detail"] == "Unknown movie ID"
+
+
+@pytest.mark.parametrize("query,limit,expected", [
+    ("ALPHA", 30, [1, 2]),
+    ("alpha", 1, [1]),
+    (".", 30, [3]),
+    ("missing", 30, []),
+])
+def test_movie_search_contract(monkeypatch, query, limit, expected):
+    import pandas as pd
+
+    class FakeModel:
+        movies = pd.DataFrame([
+            {"movieId": 1, "title": "Alpha", "genres": "Drama"},
+            {"movieId": 2, "title": "alpha sequel", "genres": "Comedy"},
+            {"movieId": 3, "title": "Mr. Example", "genres": "Drama"},
+        ])
+
+    monkeypatch.setattr(api, "model", lambda: FakeModel())
+    response = client.get("/movies", params={"q": query, "limit": limit})
+    assert response.status_code == 200
+    assert [row["movieId"] for row in response.json()] == expected
+
+
+@pytest.mark.parametrize("limit", [0, 101])
+def test_movie_search_invalid_limit(monkeypatch, limit):
+    def unexpected():
+        pytest.fail("Invalid search must not load the model")
+
+    monkeypatch.setattr(api, "model", unexpected)
+    assert client.get("/movies", params={"limit": limit}).status_code == 422
