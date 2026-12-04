@@ -13,6 +13,15 @@ def model():
 def health():
     return {'status': 'ok'}
 
+@app.get('/ready')
+def readiness():
+    """Check whether the recommendation model can be loaded."""
+    try:
+        model()
+    except FileNotFoundError as exc:
+        raise HTTPException(503, 'Place MovieLens CSVs in data/') from exc
+    return {'status': 'ready'}
+
 @app.get('/movies')
 def movies(q: str = '', limit: int = Query(30, ge=1, le=100)):
     try:
