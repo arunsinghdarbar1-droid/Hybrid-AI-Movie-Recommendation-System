@@ -1,5 +1,7 @@
 # Hybrid AI Movie Recommendation System
 
+[![Python tests](https://github.com/arunsinghdarbar1-droid/Hybrid-AI-Movie-Recommendation-System/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/arunsinghdarbar1-droid/Hybrid-AI-Movie-Recommendation-System/actions/workflows/ci.yml)
+
 AI-assisted educational portfolio project combining content-based and collaborative recommendation.
 
 ## Architecture
