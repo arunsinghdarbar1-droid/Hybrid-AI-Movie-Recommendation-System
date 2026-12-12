@@ -32,7 +32,7 @@ Swagger: http://127.0.0.1:8000/docs
 python -m pytest -q
 python evaluate.py
 ```
-Evaluation holds out the latest positive rating per eligible user, trains without those held-out rows, and compares blend weights 0, 0.5 and 1. This is a per-user holdout, not a global temporal split; future interactions from other users can remain in training. No benchmark metrics are claimed until the real dataset has been evaluated.
+Evaluation holds out the latest positive rating per eligible user, trains without those held-out rows, and compares blend weights 0, 0.5 and 1 (the weight is the content-based share) against a `most_rated` baseline that recommends the unseen movies with the most ratings. A blend is only worth using if it beats that baseline. This is a per-user holdout, not a global temporal split; future interactions from other users can remain in training. No benchmark metrics are claimed until the real dataset has been evaluated.
 
 The evaluation unit tests use synthetic ratings and a controlled recommender to verify holdout isolation, Hit Rate and NDCG without downloading MovieLens. They do not measure real recommendation quality.
 

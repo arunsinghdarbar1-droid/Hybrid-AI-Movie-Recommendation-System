@@ -11,12 +11,15 @@ def evaluate(movies, ratings, k=10):
         raise ValueError('No eligible users')
     model = Recommender(movies, ratings.drop(index=held.index))
     results = {}
-    for weight in (0.0, 0.5, 1.0):
+    for name in ('most_rated', 0.0, 0.5, 1.0):
         ranks = []
         for row in held.itertuples():
-            ids = [m['movieId'] for m in model.recommend(user_id=int(row.userId), weight=weight, limit=k)]
+            if name == 'most_rated':
+                ids = model.most_rated(user_id=int(row.userId), limit=k)
+            else:
+                ids = [m['movieId'] for m in model.recommend(user_id=int(row.userId), weight=name, limit=k)]
             ranks.append(ids.index(row.movieId)+1 if row.movieId in ids else 0)
-        results[weight] = {'hit_rate': float(np.mean([r>0 for r in ranks])),
+        results[name] = {'hit_rate': float(np.mean([r>0 for r in ranks])),
                            'ndcg': float(np.mean([1/np.log2(r+1) if r else 0 for r in ranks])),
                            'users': len(ranks)}
     return results

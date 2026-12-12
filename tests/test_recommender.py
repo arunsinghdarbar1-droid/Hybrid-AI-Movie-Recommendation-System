@@ -17,6 +17,16 @@ def test_excludes_seen(model):
 def test_genre(model):
     assert all(x['genres']=='Comedy' for x in model.recommend(genre='Comedy'))
 
+@pytest.mark.parametrize('genre', ['comedy', 'COMEDY', ' Comedy '])
+def test_genre_ignores_case_and_spaces(model, genre):
+    assert [x['movieId'] for x in model.recommend(genre=genre)] == [4]
+
+def test_most_rated_orders_by_count_and_skips_seen(model):
+    # Rating counts: movie 1 = 2, movie 3 = 2, movies 2 and 4 = 1.
+    assert model.most_rated(limit=4) == [1, 3, 2, 4]
+    assert model.most_rated(user_id=1, limit=4) == [2, 4]
+    assert model.most_rated(user_id=999, limit=1) == [1]
+
 def test_invalid(model):
     with pytest.raises(ValueError):
         model.recommend(movie_id=999)
