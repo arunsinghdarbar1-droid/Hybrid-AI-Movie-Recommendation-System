@@ -36,5 +36,8 @@ Evaluation holds out the latest positive rating per eligible user, trains withou
 
 The evaluation unit tests use synthetic ratings and a controlled recommender to verify holdout isolation, Hit Rate and NDCG without downloading MovieLens. They do not measure real recommendation quality.
 
+## Interview guide
+See [INTERVIEW_GUIDE.md](INTERVIEW_GUIDE.md).
+
 ## Limitations
 Not production ready. SVD treats missing ratings as zeros; it is not explicit-feedback matrix factorization optimized only on observed entries. Metadata is limited to titles and genres. Scores are relative rankings, not calibrated probabilities. No authentication, persistent user profiles or hosted deployment. MovieLens user IDs are dataset identifiers, not live accounts.
