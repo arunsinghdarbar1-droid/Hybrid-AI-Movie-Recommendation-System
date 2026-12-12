@@ -32,6 +32,13 @@ class Recommender:
         scores = np.asarray(scores).ravel()
         span = scores.max() - scores.min()
         return (scores - scores.min()) / span if span > 0 else np.zeros_like(scores)
+    def most_rated(self, user_id=None, limit=10):
+        """Baseline: unseen movie IDs ordered by number of ratings."""
+        counts = np.asarray((self.matrix != 0).sum(axis=0)).ravel()
+        u = self.users.get(user_id)
+        seen = set(self.matrix[u].indices) if u is not None else set()
+        order = np.argsort(-counts, kind='stable')
+        return [int(self.movies.movieId.iloc[i]) for i in order if i not in seen][:limit]
     def recommend(self, user_id=None, movie_id=None, weight=0.5, limit=10, genre=None):
         if not 0 <= weight <= 1 or not 1 <= limit <= 100:
             raise ValueError('Invalid weight or limit')
@@ -64,7 +71,8 @@ class Recommender:
         if movie_id is not None:
             eligible[self.ids[movie_id]] = False
         if genre:
-            eligible &= self.movies.genres.fillna('').str.split('|').map(lambda g: genre in g).to_numpy()
+            wanted = genre.strip().lower()
+            eligible &= self.movies.genres.fillna('').str.lower().str.split('|').map(lambda g: wanted in g).to_numpy()
         order = np.argsort(-scores, kind='stable')
         return [{'movieId': int(self.movies.iloc[i].movieId), 'title': str(self.movies.iloc[i].title),
                  'genres': str(self.movies.iloc[i].genres), 'score': round(float(scores[i]), 5)}

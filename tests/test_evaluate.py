@@ -20,9 +20,14 @@ def test_holdout_and_ranking_metrics(monkeypatch):
             calls.append((user_id, weight, limit))
             ranked = {1: [5, 2], 2: [1, 5]}[user_id]
             return [{"movieId": mid} for mid in ranked[:limit]]
+        def most_rated(self, user_id, limit):
+            return [5, 4][:limit]
     monkeypatch.setattr(evaluation, "Recommender", FakeRecommender)
     result = evaluation.evaluate(movies, ratings, k=2)
-    assert set(result) == {0.0, 0.5, 1.0}
+    assert set(result) == {"most_rated", 0.0, 0.5, 1.0}
+    # Baseline hits only user 2's held-out movie (4), at rank 2.
+    assert result["most_rated"]["hit_rate"] == pytest.approx(0.5)
+    assert result["most_rated"]["ndcg"] == pytest.approx(0.3154648768)
     for metrics in result.values():
         assert metrics["users"] == 2
         assert metrics["hit_rate"] == pytest.approx(0.5)
