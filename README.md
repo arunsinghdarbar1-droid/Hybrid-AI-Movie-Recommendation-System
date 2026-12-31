@@ -18,23 +18,43 @@ Streamlit → FastAPI → sparse hybrid recommender → MovieLens CSVs.
 ```bash
 python -m pip install -r requirements.txt
 ```
-Download latest-small from https://grouplens.org/datasets/movielens/latest/ and extract movies.csv and ratings.csv into data/. Follow MovieLens license terms and cite GroupLens. No dataset is bundled.
+Download the **MovieLens latest-small** dataset from [GroupLens](https://grouplens.org/datasets/movielens/latest/). Extract the archive and place these two files at the paths below (create the `data/` folder if needed):
 
-Run in separate terminals:
+```text
+data/
+├── movies.csv
+└── ratings.csv
+```
+
+The loader expects the filenames and columns from the MovieLens CSV files. No dataset is bundled in this repository. Follow the dataset's license/usage terms and cite GroupLens when using it.
+
+Run the API and dashboard in separate terminals from the repository root:
 ```bash
 python -m uvicorn api:app --reload
 python -m streamlit run dashboard.py
 ```
-Swagger: http://127.0.0.1:8000/docs
+Open the dashboard at the local Streamlit URL printed in its terminal. The FastAPI interactive docs are at http://127.0.0.1:8000/docs.
 
 ## Tests and evaluation
+
+Run the automated tests:
 ```bash
 python -m pytest -q
+```
+
+After placing the two MovieLens CSV files in `data/`, run the real-data ranking evaluation:
+```bash
 python evaluate.py
 ```
-Evaluation holds out the latest positive rating per eligible user, trains without those held-out rows, and compares blend weights 0, 0.5 and 1 (the weight is the content-based share) against a `most_rated` baseline that recommends the unseen movies with the most ratings. A blend is only worth using if it beats that baseline. This is a per-user holdout, not a global temporal split; future interactions from other users can remain in training. No benchmark metrics are claimed until the real dataset has been evaluated.
 
-The evaluation unit tests use synthetic ratings and a controlled recommender to verify holdout isolation, Hit Rate and NDCG without downloading MovieLens. They do not measure real recommendation quality.
+The script prints a Python dictionary with one result for each candidate: `most_rated`, `0.0`, `0.5`, and `1.0`. The numeric value is the content-based share of the hybrid score: 0.0 is collaborative-only, 1.0 is content-only, and 0.5 gives both equal weight. Each result reports:
+- `hit_rate`: fraction of eligible users whose held-out movie appears in the top 10.
+- `ndcg`: mean discounted gain for that one held-out movie; a hit at rank 1 scores 1, lower ranks score less, and a miss scores 0.
+- `users`: number of eligible users included in the evaluation.
+
+For each user with at least two ratings of 4 stars or higher, evaluation holds out that user's latest such rating and builds the recommender without the held-out rows. It compares the three hybrid weights with a `most_rated` baseline that recommends unseen movies with the most ratings. Treat the baseline as a meaningful reference: a more complex blend is not automatically better.
+
+**Evaluation caveat:** this is a per-user leave-one-out split, not a single global time-based split. Ratings from other users can be later than a user's held-out interaction, so this protocol does not establish strict real-world future prediction. The test suite uses synthetic ratings and a controlled recommender to check metric calculations and holdout isolation; those tests do not measure recommendation quality on MovieLens. No benchmark metrics are claimed here—run the evaluation on the real dataset before reporting performance.
 
 ## Interview guide
 See [INTERVIEW_GUIDE.md](INTERVIEW_GUIDE.md).
