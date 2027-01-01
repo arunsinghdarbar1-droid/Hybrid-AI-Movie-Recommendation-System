@@ -37,10 +37,17 @@ Open the dashboard at the local Streamlit URL printed in its terminal. The FastA
 
 ## Tests and evaluation
 
-Run the automated tests:
+Run the evaluation-specific unit tests without downloading MovieLens:
+```bash
+python -m pytest -q tests/test_evaluate.py
+```
+
+Run the complete automated test suite:
 ```bash
 python -m pytest -q
 ```
+
+The evaluation tests use a small synthetic dataset and a controlled recommender. They verify metric calculations, positive-user eligibility, invalid `k` handling, and exclusion of held-out rows from training data. These are correctness checks for the evaluation code—not evidence of real-world recommendation quality.
 
 After placing the two MovieLens CSV files in `data/`, run the real-data ranking evaluation:
 ```bash
